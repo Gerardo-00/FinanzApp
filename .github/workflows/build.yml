@@ -1,0 +1,41 @@
+
+name: Flutter Android Build
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Instalar dependencias
+        run: flutter pub get
+
+      - name: Ejecutar pruebas
+        run: flutter test
+
+      - name: Generar AAB Release
+        run: flutter build appbundle --release
+
+      - name: Publicar en GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Android Build ${{ github.run_number }}
+          body: "Compilacion automatica de Flutter"
+          files: build/app/outputs/bundle/release/app-release.aab
+          fail_on_unmatched_files: true
